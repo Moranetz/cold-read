@@ -278,7 +278,7 @@ class AppraisalExtractor:
     def __init__(
         self,
         anthropic_api_key=None,
-        claude_model="claude-sonnet-4-20250514",
+        claude_model="claude-sonnet-5-5",
         ollama_model="llama3.2",
         ollama_url="http://localhost:11434",
     ):
@@ -320,6 +320,7 @@ class AppraisalExtractor:
         payload = json.dumps({
             "model": self.claude_model,
             "max_tokens": 200,
+            "thinking": {"type": "between_tools"},
             "system": CLAUDE_SYSTEM_PROMPT,
             "messages": [{"role": "user", "content": user_msg}],
         }).encode()

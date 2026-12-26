@@ -11,7 +11,7 @@ Three types of interaction:
     DIMINISHING — techniques partially cancel or saturate (multiplier < sum)
 
 Sources:
-    - Ranked combinations from LINGUISTIC_PERSUASION/5_RANKINGS (40 ranks, 6 tiers)
+    - Ranked combinations from early project notes (40 ranks, opinion, removed 2026-12)
     - Interaction discovery from calibration/results/interaction_discovery.json
     - Adams (Win Bigly): high_ground + identity_lock + thinking_past_the_sale
     - Cialdini (Pre-Suasion): unity + reciprocity + commitment_consistency
@@ -24,7 +24,7 @@ CALIBRATION STATUS:
         15 interactions stacked: +2.17pp AUC (saturation at ~10)
 
     Compound stack multipliers: UNCALIBRATED ESTIMATES
-        Derived from LINGUISTIC_PERSUASION/5_RANKINGS which uses a weighted
+        Derived from early project notes which used a weighted
         opinion methodology (40% effect size, 25% synergy estimate, 20%
         vulnerability depth, 15% field success). The specific multipliers
         (1.42x-2.1x) are plausible but NOT empirically measured on any

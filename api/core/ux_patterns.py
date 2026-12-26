@@ -9,7 +9,10 @@ Structured database of concrete UX patterns tagged by:
     - Success vs failure examples with specific products
 
 Based on Part 7 of the limbic decision engineering research.
-Each example identifies the SPECIFIC circuit and SPECIFIC appraisal dimension.
+Each example names a circuit and an appraisal dimension.
+
+The brain regions named here are labels from the project's model. Nobody measured
+a brain, and the labels are not evidence that a technique works.
 """
 
 from dataclasses import dataclass
@@ -175,7 +178,7 @@ PATTERNS: list[UXPattern] = [
         product="Stripe",
         description="Live validation with orange border, gentle shake, 'This doesn't look like a complete card number'",
         circuit="deliberation",
-        circuit_detail="Mirror neurons respond to shake (proprioceptive 'something's off'), ACC not amygdala",
+        circuit_detail="A shake reads as 'no' without a red warning",
         appraisal_scores={"coping_potential": 0.7, "agency": 0.6, "valence": 0.5},
         mechanism="Orange not red — no threat association. Hedge language 'doesn't look like' "
                   "implies uncertainty, not verdict. Routes to deliberation, not avoidance.",

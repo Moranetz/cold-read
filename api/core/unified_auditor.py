@@ -370,7 +370,7 @@ class Patterns:
     URGENCY_MARKERS = ["now", "immediately", "urgent", "critical", "important", "must"]
 
     # -------------------------------------------------------------------------
-    # LINGUISTIC: CONCEPTUAL METAPHORS (from LINGUISTIC_PERSUASION_RESEARCH.md)
+    # LINGUISTIC: CONCEPTUAL METAPHORS
     # Effectiveness: 88/100, Awareness: LOW
     # -------------------------------------------------------------------------
     METAPHOR_WAR = [

@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Cold Read — read the buyer before you hit send</title>
-<meta name="description" content="Paste a cold email. See how five buyer archetypes are predicted to respond, which persuasion mechanics the copy fires, and the one change that moves the most replies. Offline, deterministic, built on the Persuasion-Max engine.">
+<title>Cold Read</title>
+<meta name="description" content="Paste a cold email and see which words a keyword model reacts to.">
 <style>
   :root{
     --bg:#0E0F13; --ink:#F4F1EA;
-    --ink56:rgba(244,241,234,.56); --ink34:rgba(244,241,234,.34); --ink20:rgba(244,241,234,.20);
+    --ink56:rgba(244,241,234,.82); --ink34:rgba(244,241,234,.70); --ink20:rgba(244,241,234,.20);
     --accent:#E0B36A; --accent-dim:rgba(224,179,106,.16);
     --hair:rgba(255,255,255,.07); --hair2:rgba(255,255,255,.045);
     --sans:-apple-system,BlinkMacSystemFont,'SF Pro Display',system-ui,sans-serif;
@@ -135,145 +135,50 @@
     h1{font-size:25px} .readouts{grid-template-columns:1fr 1fr} .ro:last-child{grid-column:1/-1}
     .wrap{padding:40px 18px 70px}
   }
+  .word{display:inline-block;margin:0 6px 6px 0;padding:4px 10px;border-radius:999px;font-size:13px;background:var(--accent-dim)}
+  .word.down{background:rgba(210,134,127,.18)}
+  .row{padding:12px 0;border-top:.5px solid var(--hair2)} .row:first-of-type{border-top:0}
+  .row .l{font-size:13px;color:var(--ink56);margin-bottom:7px}
 </style>
 </head>
 <body>
-<svg class="grain"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
-
 <main class="wrap">
   <div class="eyebrow">Cold Read</div>
-  <h1>Your cold email lands differently on <b>every buyer</b>.</h1>
-  <p class="lede">Most outbound tools personalize the merge fields. This one scores the persuasion mechanics. Paste a cold message and see how five buyer archetypes are predicted to react before you hit send.</p>
-  <p class="byline">An instrument by Marion Moranetz, built on the <a href="https://github.com/Moranetz/Persuasion-Max" target="_blank" rel="noopener">Persuasion-Max</a> engine. Offline and deterministic.</p>
-
+  <h1>Which words in your email did the model <b>notice</b>?</h1>
+  <p class="lede">It looks for a fixed list of words, like "free", "might" and "today". If your email has none of them, it says so and gives no score.</p>
   <section class="surface composer">
-    <textarea id="msg" spellcheck="false" placeholder="Paste your cold email or LinkedIn opener…"></textarea>
+    <textarea id="msg" aria-label="Your cold email" placeholder="Paste your cold email"></textarea>
     <div class="composer-bar">
       <div class="examples">
-        <button class="chip" data-ex="strong">Tight example</button>
-        <button class="chip" data-ex="weak">Spray-and-pray example</button>
+        <button class="chip" data-ex="a">An email it can score</button>
+        <button class="chip" data-ex="b">A good email it can't</button>
       </div>
-      <button class="go" id="run"><span class="lbl">Read the room</span><span class="arw">→</span></button>
+      <button class="go" id="run">Read it</button>
     </div>
   </section>
-
-  <section id="results"></section>
-
-  <p class="foot" id="foot" style="display:none">
-    Predictions are <b style="color:var(--ink56);font-weight:600">model-internal and directional</b>. The engine scores how a message maps to each archetype's appraisal profile, offline and deterministically. It is not a guarantee of real reply rates. The model carries 302 provenance-labeled weights, calibrated on a 126K-sample evaluation across two corpora. Full method lives in <a href="https://github.com/Moranetz/Persuasion-Max" target="_blank" rel="noopener">Persuasion-Max</a>.
-  </p>
+  <section id="results" aria-live="polite"></section>
+  <p class="foot">The buyer scores come from a model and nobody has checked them against real replies. The champion came first in 15 of 16 test emails, so don't read much into the order.</p>
 </main>
-
 <script>
-const EX = {
-  strong: "Hi Sarah — saw Acme just closed your Series B, congrats. Most RevOps teams at that stage are still stitching the forecast together by hand every Friday. We cut that to one dashboard your reps actually trust. Worth 15 minutes Thursday to see if it'd hold up against your numbers?",
-  weak: "Hi there, I wanted to reach out because we're an industry-leading platform that helps companies like yours unlock synergies and supercharge growth. We work with many businesses in your space. Would you be open to a quick call this week to explore how we might be able to partner together and take things to the next level?"
-};
-const $ = s => document.querySelector(s);
-const msg = $('#msg');
-msg.value = EX.strong;
-
-document.querySelectorAll('.chip').forEach(c =>
-  c.onclick = () => { msg.value = EX[c.dataset.ex]; msg.focus(); });
-
-function rollNum(el, to, suffix='', dur=620){
-  const start = performance.now(), from = 0;
-  function step(t){
-    const p = Math.min(1, (t-start)/dur), e = 1-Math.pow(1-p,3);
-    el.firstChild ? el.firstChild.nodeValue = (from+(to-from)*e).toFixed(to%1?1:0)
-                  : el.textContent = (from+(to-from)*e).toFixed(to%1?1:0);
-    if(p<1) requestAnimationFrame(step);
-  }
-  requestAnimationFrame(step);
-}
-
-const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-
+const EX={
+  a:"Hi Sarah, congrats on the Series B. Most RevOps teams at your stage still stitch the forecast together by hand every Friday. We cut that to one dashboard. Worth 15 minutes today?",
+  b:"Hi Sarah, your careers page lists three people doing invoice entry in Sage 300. We read the invoices and fill them in. Can I show you on one of your own?"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{$('#msg').value=EX[c.dataset.ex];run()});
+const block=(title,body)=>`<div class="surface block"><div class="block-h"><span class="t">${title}</span></div>${body}</div>`;
 async function run(){
-  const text = msg.value.trim();
-  if(!text) return;
-  const btn = $('#run'), lbl = btn.querySelector('.lbl');
-  btn.disabled = true; lbl.innerHTML = '<span class="spinner"></span>';
-  try{
-    const r = await fetch('/api/score', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text})});
-    const d = await r.json();
-    if(!d.ok){ throw new Error(d.error||'failed'); }
-    render(d);
-  }catch(e){
-    $('#results').innerHTML = `<div class="surface block reveal in" style="color:var(--ink56)">Couldn't reach the engine: ${esc(e.message)}</div>`;
-  }finally{
-    btn.disabled = false; lbl.textContent = 'Read the room';
-  }
-}
-
-function render(d){
-  const buyers = d.buyers.map((b,i) => {
-    const hiRisk = (b.annoyance_risk||0) >= 8;
-    return `<div class="buyer ${i===0?'lead':''}">
-      <div class="buyer-top">
-        <div><div class="buyer-name">${esc(b.name)}</div><div class="buyer-role">${esc(b.role)}</div></div>
-        <div class="buyer-pct" data-pct="${b.reply_likelihood}">0<span class="u">%</span></div>
-      </div>
-      <div class="track"><div class="fill" data-w="${b.reply_likelihood}"></div></div>
-      <div class="buyer-meta">
-        <span>follow-up receptive <b>${b.followup_receptive}%</b></span>
-        <span class="${hiRisk?'risk-hi':''}">annoyance risk <b>${b.annoyance_risk}%</b></span>
-      </div>
-    </div>`;
-  }).join('');
-
-  const mech = d.mechanics.length
-    ? d.mechanics.slice(0,7).map(m => `<div class="mech">
-        <span class="mech-bar"><i data-s="${Math.min(1,m.score/100)}"></i></span>
-        <span class="mech-name">${esc(m.name)}</span>
-        <span class="mech-cat">${esc(m.category)} · ${esc(m.intensity)}</span></div>`).join('')
-    : `<div class="mech-empty">No clear persuasion mechanics firing. The message reads as flat information.</div>`;
-
-  const fix = d.fix ? `<div class="fix">
-      <div class="fix-delta">+${d.fix.delta_reply}<span style="font-size:15px"> pts</span></div>
-      <div class="fix-body"><b>${esc(d.fix.direction)==='increase'?'Raise':'Lower'}</b> the message's
-        <span class="dim">${esc(d.fix.dimension_label)}</span> and the lead buyer's predicted reply moves up.
-        <span class="ar">${esc(d.fix.dimension)} ${d.fix.from}→${d.fix.to}</span></div>
-    </div>` : '';
-
-  $('#results').innerHTML = `
-    <div class="readouts">
-      <div class="surface ro reveal"><div class="k">Reply spread</div><div class="v"><span class="rn" data-pct="${d.spread}">0</span><span class="u">pts</span></div><div class="s">gap between your best- and worst-fit buyer</div></div>
-      <div class="surface ro accent reveal"><div class="k">Lead buyer</div><div class="v" style="font-size:19px;font-weight:400;letter-spacing:-.01em">${esc(d.buyers[0].name)}</div><div class="s">${d.buyers[0].reply_likelihood}% predicted reply</div></div>
-      <div class="surface ro reveal"><div class="k">Weakest lever</div><div class="v" style="font-size:18px;font-weight:400;letter-spacing:-.01em;text-transform:capitalize">${esc(d.weakest||'—')}</div><div class="s">where the copy gives up the most reply</div></div>
-    </div>
-    <div class="surface block reveal">
-      <div class="block-h"><span class="t">How five buyers read the same message</span><span class="n">predicted reply</span></div>
-      <div class="block-sub">The same email meets five different appraisal profiles. The bars show where they diverge.</div>
-      ${buyers}
-    </div>
-    <div class="surface block reveal">
-      <div class="block-h"><span class="t">What the copy is actually doing</span><span class="n">mechanics</span></div>
-      ${mech}
-    </div>
-    ${fix ? `<div class="surface block reveal">
-      <div class="block-h"><span class="t">Highest-leverage change</span><span class="n">one move</span></div>
-      ${fix}</div>`:''}
-  `;
-  $('#foot').style.display = 'block';
-  animateIn();
-}
-
-function animateIn(){
-  const items = [...document.querySelectorAll('#results .reveal')];
-  items.forEach((el,i) => setTimeout(() => el.classList.add('in'), 70*i));
-  // roll numbers + grow bars once the first row is visible
-  setTimeout(() => {
-    document.querySelectorAll('#results .buyer-pct').forEach(el => rollNum(el, +el.dataset.pct, '%'));
-    document.querySelectorAll('#results .ro .rn').forEach(el => rollNum(el, +el.dataset.pct));
-    document.querySelectorAll('#results .fill').forEach(el => el.style.right = (100 - +el.dataset.w) + '%');
-    document.querySelectorAll('#results .mech-bar i').forEach(el => el.style.transform = `scaleX(${el.dataset.s})`);
-  }, 180);
-}
-
-$('#run').onclick = run;
-msg.addEventListener('keydown', e => { if((e.metaKey||e.ctrlKey) && e.key==='Enter') run(); });
-if(location.hash === '#auto') run();
+  let d;
+  try{const r=await fetch('/api/score',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:$('#msg').value})});d=await r.json()}
+  catch(e){d={error:"Couldn't reach the server."}}
+  if(d.error){$('#results').innerHTML=block(esc(d.error),'');return}
+  const words=d.words.map(w=>`<div class="row"><div class="l">${esc(w.label)}</div>${w.up.map(x=>`<span class="word">+ ${esc(x)}</span>`).join('')}${w.down.map(x=>`<span class="word down">− ${esc(x)}</span>`).join('')}</div>`).join('');
+  let h='';
+  if(d.signal==='insufficient')h+=block('No score',`<p class="block-sub">${d.words.length?'Apart from "you" and "your", the':'The'} model found none of its words here. That tells you about the word list. Your email might be fine.</p>`);
+  if(words)h+=block('Words it noticed',words);
+  if(d.buyers)h+=block('What it guesses for five buyers',d.buyers.map(b=>`<div class="buyer"><div class="buyer-top"><div><div class="buyer-name">${esc(b.name)}</div><div class="buyer-role">${esc(b.about)}</div></div><div class="buyer-pct">${b.score}</div></div><div class="track"><div class="fill" style="right:${100-b.score}%"></div></div></div>`).join(''));
+  $('#results').innerHTML=h}
+$('#run').onclick=run;
 </script>
 </body>
 </html>

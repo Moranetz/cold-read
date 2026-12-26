@@ -272,10 +272,15 @@ Return the complete blended text that flows naturally."""
         return response.choices[0].message.content.strip()
 
 
+def _answer_text(response):
+    """Join the text blocks. Newer models can put other blocks first."""
+    return "".join(b.text for b in response.content if b.type == "text").strip()
+
+
 class AnthropicInterface(LLMInterface):
     """Anthropic Claude API integration for enhanced generation."""
 
-    def __init__(self, api_key: str = None, model: str = "claude-3-haiku-20240307"):
+    def __init__(self, api_key: str = None, model: str = "claude-haiku-5-5"):
         self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
         self.model = model
         self._client = None
@@ -307,10 +312,11 @@ Return only the enhanced text, nothing else."""
         response = client.messages.create(
             model=self.model,
             max_tokens=500,
+            thinking={"type": "disabled"},
             messages=[{"role": "user", "content": prompt}]
         )
 
-        return response.content[0].text.strip()
+        return _answer_text(response)
 
     def generate_variation(self, template: str,
                           placeholders: Dict[str, str]) -> str:
@@ -329,10 +335,11 @@ Return only the rephrased text, nothing else."""
         response = client.messages.create(
             model=self.model,
             max_tokens=200,
+            thinking={"type": "disabled"},
             messages=[{"role": "user", "content": prompt}]
         )
 
-        return response.content[0].text.strip()
+        return _answer_text(response)
 
     def blend_insertion(self, original: str, insertion: str,
                        position: int) -> str:
@@ -353,10 +360,11 @@ Return the complete blended text that flows naturally."""
         response = client.messages.create(
             model=self.model,
             max_tokens=500,
+            thinking={"type": "disabled"},
             messages=[{"role": "user", "content": prompt}]
         )
 
-        return response.content[0].text.strip()
+        return _answer_text(response)
 
 
 # =============================================================================

@@ -15,4 +15,4 @@ PORT = int(os.environ.get("PORT", "8000"))
 
 if __name__ == "__main__":
     print(f"Cold Read → http://localhost:{PORT}")
-    make_server("0.0.0.0", PORT, app).serve_forever()
+    make_server("127.0.0.1", PORT, app).serve_forever()

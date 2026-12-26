@@ -449,8 +449,9 @@ class TechniqueDetector:
         if use_claude and self.api_key:
             try:
                 payload = json.dumps({
-                    "model": "claude-sonnet-4-20250514",
+                    "model": "claude-sonnet-5-5",
                     "max_tokens": 800,
+                    "thinking": {"type": "between_tools"},
                     "system": DETECTION_SYSTEM_PROMPT,
                     "messages": [{"role": "user", "content": user_msg}],
                 }).encode()

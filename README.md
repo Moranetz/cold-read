@@ -1,61 +1,36 @@
 # Cold Read
 
-A scoring instrument for cold outbound. Paste a message; it returns how five
-buyer archetypes are predicted to react, which persuasion mechanics the copy
-actually fires, and the single change that moves the most replies.
-
-It runs on the [Persuasion-Max](https://github.com/Moranetz/Persuasion-Max)
-engine — offline, deterministic, no API key.
-
-## The premise
-
-Most outbound tooling personalizes the merge fields: the name, the company,
-the recent funding round. It treats persuasion as a delivery problem.
-
-Cold Read starts somewhere else. The same sentence does not land the same way
-on a procurement lead and an internal champion — not because of the merge
-fields, but because each reads it through a different appraisal profile:
-novelty, relevance, coping potential, agency, certainty, urgency. The engine
-scores a message against those profiles and shows you where they diverge.
-
-Where the bars diverge is where targeting beats volume.
-
-## What it separates
-
-Three things most "AI email graders" collapse into one number, kept apart on
-purpose:
-
-- **Recipient fit** — predicted reply, follow-up receptiveness, and annoyance
-  risk for each of five buyer archetypes (champion, evaluator, economic buyer,
-  incumbent user, consensus buyer).
-- **Mechanics** — which persuasion techniques the copy is firing, at what
-  intensity, across tactical, psychological, and linguistic layers.
-- **Leverage** — the one appraisal dimension whose change is predicted to move
-  reply the most, and by how much.
-
-## What the numbers are — and are not
-
-The figures are **model-internal**: the engine maps a message to each
-archetype's appraisal profile and predicts a behavioral response. They are
-directional — built for comparing how one message lands across buyers and for
-finding the highest-leverage edit. They are **not** measured reply rates and
-not a forecast of a real campaign.
-
-The engine's calibration is documented upstream: within-corpus AUC 0.63–0.67
-(5-fold CV), 302 provenance-labeled weights, a 126K-sample evaluation across
-two corpora.
-
-## Run it
+Paste a cold email. The page marks the words its engine reacted to and guesses how five kinds of buyer would take it: the champion, the evaluator, the economic buyer, the incumbent user and the consensus buyer.
 
 ```bash
-python serve.py        # http://localhost:8000  — needs only numpy
+pip install -r requirements.txt
+python serve.py        # http://localhost:8000
 ```
 
-No keys, no network. The engine's heuristic path is regex + numpy; the
-adapter in `api/engine_adapter.py` is the only translation layer between the
-research vocabulary and the sales surface. The engine itself is vendored
-unmodified under `engine/core` — see `engine/PROVENANCE.md`.
+It runs on your computer and needs no API key.
 
----
+## Don't pick an email by its score
 
-Built by Marion Moranetz · San Francisco
+The engine looks for words on fixed lists. In December 2026 I gave it four messages:
+
+| Message | Champion's score |
+|---|---|
+| A generic "I hope this email finds you well" pitch | 60 |
+| A pushy "ACT NOW" pitch | 59 |
+| A careful email about the buyer's own outages | no score |
+| Nonsense about a kettle and eleven bicycles | no score |
+
+The careful email got no score because it used none of the listed words. Nobody has compared the scores with real replies, and 113 of the engine's 302 weights are guesses.
+
+The marked words are the useful part. They show which phrases in a draft are stock sales language.
+
+## What's here
+
+| Path | What it does |
+|---|---|
+| `api/index.py` | The server and the scoring call |
+| `api/index.html` | The page |
+| `api/core/` | A copy of the [Persuasion-Max](https://github.com/Moranetz/Persuasion-Max) engine |
+| `tests/` | Checks that it refuses to score text it can't read |
+
+Persuasion-Max has the same tool in its `cold_read/` folder, and that's where changes happen first.
