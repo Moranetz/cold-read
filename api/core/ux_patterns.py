@@ -1,18 +1,13 @@
 from __future__ import annotations
 """
-UX Pattern Library — Circuit-Level Success/Failure Mappings
-============================================================
-Structured database of concrete UX patterns tagged by:
-    - Which limbic circuit they activate/suppress
-    - Which appraisal dimensions they target
-    - Pattern category (permission, pricing, social proof, error, etc.)
-    - Success vs failure examples with specific products
+UX patterns: examples of wording and layout that may help or get in the way
+===========================================================================
+Each entry has a category, an example, the reaction the model would expect and
+a plain reason.
 
-Based on Part 7 of the limbic decision engineering research.
-Each example names a circuit and an appraisal dimension.
-
-The brain regions named here are labels from the project's model. Nobody measured
-a brain, and the labels are not evidence that a technique works.
+These are opinions. None of them comes from a test, and the product examples
+may be out of date. "circuit" is the model's own label for the expected
+reaction (approach, avoidance or deliberation). Nobody measured a brain.
 """
 
 from dataclasses import dataclass
@@ -26,10 +21,10 @@ class UXPattern:
     product: str                    # specific product example
     description: str
     circuit: str                    # "approach", "avoidance", "deliberation"
-    circuit_detail: str             # specific pathway description
+    circuit_detail: str             # the reason in a few words
     appraisal_scores: dict          # estimated scores for relevant dimensions
-    mechanism: str                  # why it works/fails at the circuit level
-    somatic_marker_effect: str      # what marker gets encoded
+    mechanism: str                  # the reason in a sentence or two
+    somatic_marker_effect: str      # what the reader might remember
 
 
 PATTERNS: list[UXPattern] = [
@@ -42,12 +37,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic landing page",
         description="Stock photography, 'Learn More' button, template layout",
         circuit="deliberation",
-        circuit_detail="Zero prediction error signal — brain habituates immediately",
+        circuit_detail="Looks like every other site",
         appraisal_scores={"novelty": 0.0, "valence": 0.4},
-        mechanism="Provides zero novelty signal. The hippocampus pattern-matches to "
-                  "'generic website template' and the amygdala allocates no attention. "
-                  "No prediction error means no salience.",
-        somatic_marker_effect="None — stimulus is below the encoding threshold",
+        mechanism="A page that looks like every other page gives the reader nothing to notice.",
+        somatic_marker_effect="Probably nothing",
     ),
     UXPattern(
         category="novelty",
@@ -55,12 +48,10 @@ PATTERNS: list[UXPattern] = [
         product="Slack",
         description="Loading messages: 'Herding cats...', 'Reticulating splines...'",
         circuit="approach",
-        circuit_detail="Humor generates novelty prediction error that suppresses insula uncertainty",
+        circuit_detail="A small joke during a wait",
         appraisal_scores={"novelty": 0.5, "valence": 0.6},
-        mechanism="Novelty sweet spot (0.3-0.6): novel enough to generate a positive prediction "
-                  "error, familiar enough to not trigger amygdala threat. Humor specifically "
-                  "suppresses the insula's uncertainty signal during loading.",
-        somatic_marker_effect="'This app has personality' — differentiates from generic competitors",
+        mechanism="A little humour can make a short wait feel lighter. It wears off once the joke is familiar.",
+        somatic_marker_effect="The app has some personality",
     ),
     UXPattern(
         category="novelty",
@@ -68,12 +59,10 @@ PATTERNS: list[UXPattern] = [
         product="Headspace",
         description="Single onboarding question instead of feature carousel",
         circuit="approach",
-        circuit_detail="Pattern interruption: user expects carousel, gets personal question",
+        circuit_detail="Asks about the reader before showing features",
         appraisal_scores={"novelty": 0.4, "goal_relevance": 0.9},
-        mechanism="The question activates the dlPFC's self-referential processing network "
-                  "(DMN overlap). User has STATED their goal, which primes the vmPFC to "
-                  "evaluate everything that follows against that reference point.",
-        somatic_marker_effect="'This app asked about ME' — high goal-relevance marker",
+        mechanism="People who have just said what they want can judge everything after it against that.",
+        somatic_marker_effect="It asked what I wanted",
     ),
 
     # ── Permission Requests ──────────────────────────────────────────────
@@ -84,11 +73,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic iOS app",
         description="Permission dialog on app launch, 3 seconds in",
         circuit="avoidance",
-        circuit_detail="Amygdala: unknown entity requesting access = threat",
+        circuit_detail="Asks before giving a reason",
         appraisal_scores={"coping_potential": 0.1, "certainty": 0.1, "agency": 0.2},
-        mechanism="No context for decision. vmPFC has no somatic marker to retrieve. "
-                  "Amygdala classifies unknown request as threat by default.",
-        somatic_marker_effect="None encoded — too early for marker formation",
+        mechanism="The reader is asked for something before they know why, so no is the easy answer.",
+        somatic_marker_effect="It wanted something straight away",
     ),
     UXPattern(
         category="permission",
@@ -96,11 +84,10 @@ PATTERNS: list[UXPattern] = [
         product="Duolingo",
         description="Delays permission request until after first XP celebration",
         circuit="approach",
-        circuit_detail="NAc: dopamine elevated from reward just earned",
+        circuit_detail="Asks after something went well",
         appraisal_scores={"valence": 0.85, "goal_relevance": 0.9, "coping_potential": 0.8},
-        mechanism="Request rides the positive somatic marker being actively encoded. "
-                  "2-3x higher opt-in rate because approach circuit is already dominant.",
-        somatic_marker_effect="Positive marker actively encoding at request moment",
+        mechanism="The request comes when the reader has just got something out of the app, so the reason is easier to see.",
+        somatic_marker_effect="I said yes because it was useful",
     ),
 
     # ── Pricing ──────────────────────────────────────────────────────────
@@ -111,23 +98,21 @@ PATTERNS: list[UXPattern] = [
         product="Generic SaaS",
         description="3-tier comparison matrix with 20 feature rows",
         circuit="deliberation",
-        circuit_detail="ACC overload -> dlPFC working memory exceeded (4+/-1 chunks)",
+        circuit_detail="Too much to compare",
         appraisal_scores={"certainty": 0.2, "coping_potential": 0.3},
-        mechanism="Too many comparison dimensions for working memory. ACC flags "
-                  "'decision too expensive to compute.' Default under overload: DELAY.",
-        somatic_marker_effect="vmPFC encodes 'pricing page = unresolved cognitive strain'",
+        mechanism="Twenty rows are more than most people will compare, so many put the choice off.",
+        somatic_marker_effect="The pricing page was hard work",
     ),
     UXPattern(
         category="pricing",
         outcome="success",
         product="Superhuman",
-        description="One tier, one price: '$30/month. The fastest email experience ever made.'",
+        description="One plan at one price",
         circuit="approach",
-        circuit_detail="Amygdala binary approach/avoid, no ACC conflict needed",
+        circuit_detail="One yes or no question",
         appraisal_scores={"certainty": 0.9, "coping_potential": 0.95},
-        mechanism="7-dimensional appraisal reduced to 1-dimensional gut check. "
-                  "No deliberation circuit involvement for binary yes/no.",
-        somatic_marker_effect="Clean decision marker — low cognitive residue",
+        mechanism="With one price there is nothing to compare. The reader only has to decide whether they want it.",
+        somatic_marker_effect="The decision was simple",
     ),
 
     # ── Social Proof ─────────────────────────────────────────────────────
@@ -138,11 +123,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic landing page",
         description="'Trusted by 10,000+ customers' above the fold",
         circuit="deliberation",
-        circuit_detail="ACC not in conflict yet — user just arrived",
+        circuit_detail="Answers a question nobody has asked yet",
         appraisal_scores={"goal_relevance": 0.1},
-        mechanism="Addresses a question the limbic system hasn't asked. "
-                  "ACC isn't running conflict resolution. Filed as noise by amygdala.",
-        somatic_marker_effect="None — signal has no limbic weight at this timing",
+        mechanism="On arrival the reader is asking what this is. Who else uses it matters later.",
+        somatic_marker_effect="Probably nothing",
     ),
     UXPattern(
         category="social_proof",
@@ -150,12 +134,10 @@ PATTERNS: list[UXPattern] = [
         product="Basecamp",
         description="Testimonials placed directly below pricing section",
         circuit="approach",
-        circuit_detail="ACC conflict active -> TPJ processes testimonial perspective -> vmPFC borrows marker",
+        circuit_detail="Arrives while the reader is deciding",
         appraisal_scores={"certainty": 0.7},
-        mechanism="Arrives at maximum decisional uncertainty. Social proof is a "
-                  "TRANSPLANTED SOMATIC MARKER — the TPJ lets the vmPFC borrow "
-                  "someone else's body-state as a proxy for the missing direct experience.",
-        somatic_marker_effect="Vicarious positive marker transplanted at decision point",
+        mechanism="Other customers matter most when the reader is weighing the price, so that is where to put them.",
+        somatic_marker_effect="People like me paid for it",
     ),
 
     # ── Error States ─────────────────────────────────────────────────────
@@ -166,11 +148,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic form",
         description="Red banner: 'Error: Invalid input'",
         circuit="avoidance",
-        circuit_detail="Amygdala threat (red + ERROR = danger), negative prediction error",
+        circuit_detail="Blames without helping",
         appraisal_scores={"goal_relevance": 0.9, "coping_potential": 0.1, "agency": 0.1, "valence": 0.15},
-        mechanism="Saturated red triggers hard-coded threat association. Coping potential "
-                  "0.1 + goal relevance 0.9 = FRUSTRATION compound. Highest avoidance tendency.",
-        somatic_marker_effect="Strong negative marker: 'this app = frustration'",
+        mechanism="It says something is wrong without saying what, so the reader has no next step.",
+        somatic_marker_effect="The form was frustrating",
     ),
     UXPattern(
         category="error",
@@ -178,11 +159,10 @@ PATTERNS: list[UXPattern] = [
         product="Stripe",
         description="Live validation with orange border, gentle shake, 'This doesn't look like a complete card number'",
         circuit="deliberation",
-        circuit_detail="A shake reads as 'no' without a red warning",
+        circuit_detail="Says what is wrong and sounds fixable",
         appraisal_scores={"coping_potential": 0.7, "agency": 0.6, "valence": 0.5},
-        mechanism="Orange not red — no threat association. Hedge language 'doesn't look like' "
-                  "implies uncertainty, not verdict. Routes to deliberation, not avoidance.",
-        somatic_marker_effect="Mild neutral marker — 'fixable, not broken'",
+        mechanism="It names the problem and suggests it can be fixed.",
+        somatic_marker_effect="A small thing to fix",
     ),
 
     # ── Scarcity ─────────────────────────────────────────────────────────
@@ -190,15 +170,13 @@ PATTERNS: list[UXPattern] = [
     UXPattern(
         category="scarcity",
         outcome="failure",
-        product="Booking.com",
-        description="Fake countdown timer, 'Only 3 left!', '12 people looking'",
+        product="Generic travel site",
+        description="Countdown timer, 'Only 3 left!' and '12 people looking' on every visit",
         circuit="avoidance",
-        circuit_detail="Amygdala loss-aversion initially -> hippocampus false-alarm encoding -> insula disgust",
+        circuit_detail="Pressure that stops being believable",
         appraisal_scores={"agency": 0.1},
-        mechanism="Works on first exposure. After 2-3 exposures, hippocampus learns "
-                  "'this timer is fake.' Insula fires disgust. Agency drops from 0.5 to 0.1. "
-                  "Disgust has highest RETALIATION action tendency.",
-        somatic_marker_effect="Progressive: neutral -> negative -> disgust marker over exposures",
+        mechanism="It may work once. A reader who sees the same warning every visit has reason to stop believing it.",
+        somatic_marker_effect="They were trying to rush me",
     ),
     UXPattern(
         category="scarcity",
@@ -206,12 +184,10 @@ PATTERNS: list[UXPattern] = [
         product="Apple",
         description="'Currently unavailable' — factual, no theatrics",
         circuit="approach",
-        circuit_detail="Amygdala loss-aversion without insula manipulation detection",
+        circuit_detail="States a fact without pushing",
         appraisal_scores={"agency": 0.8, "certainty": 0.9},
-        mechanism="Real scarcity INCREASES valence via variable-ratio neurochemistry. "
-                  "NAc assigns higher value to intermittently available rewards. "
-                  "No insula trigger because agency remains high.",
-        somatic_marker_effect="Positive scarcity marker — 'this is genuinely valuable'",
+        mechanism="It says what is true and leaves the choice with the reader.",
+        somatic_marker_effect="They told me straight",
     ),
 
     # ── Notifications ────────────────────────────────────────────────────
@@ -222,11 +198,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic app",
         description="Content-calendar scheduled notification at 2pm Tuesday",
         circuit="approach",
-        circuit_detail="Weak hippocampal association — low arousal context",
+        circuit_detail="Sent on a schedule, not for a reason",
         appraisal_scores={"temporal_proximity": 0.3, "valence": 0.3},
-        mechanism="Notification inherits emotional state of the TIME SLOT (boredom). "
-                  "Somatic marker encoded: 'this app = boredom filler.'",
-        somatic_marker_effect="Low-approach marker: 'boredom filler'",
+        mechanism="Nothing happened to prompt it, so the reader has no reason to open it now.",
+        somatic_marker_effect="The app interrupts me",
     ),
     UXPattern(
         category="notification",
@@ -234,12 +209,10 @@ PATTERNS: list[UXPattern] = [
         product="Strava",
         description="Event-triggered: 'Your friend just finished a 5K'",
         circuit="approach",
-        circuit_detail="TPJ social processing + oxytocin social bonding",
+        circuit_detail="Sent because something happened",
         appraisal_scores={"temporal_proximity": 0.95, "goal_relevance": 0.8, "valence": 0.8},
-        mechanism="Friend's ACTUAL activity creates psychological presence effect. "
-                  "Event-triggered notifications inherit the EMOTIONAL STATE of the event, "
-                  "not the time slot.",
-        somatic_marker_effect="High-approach marker: 'Strava = connected to friend's real life'",
+        mechanism="Something real happened to a person the reader knows, so it is about them and about now.",
+        somatic_marker_effect="It tells me about my friends",
     ),
 
     # ── CTAs ─────────────────────────────────────────────────────────────
@@ -250,11 +223,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic",
         description="'Submit' button or 'Yes, I want to 10x my revenue!'",
         circuit="deliberation",
-        circuit_detail="No NAc activation ('Submit' predicts nothing) or ACC skepticism (hyperbolic claim)",
+        circuit_detail="Says nothing, or promises too much",
         appraisal_scores={"valence": 0.2, "certainty": 0.3},
-        mechanism="'Submit' generates zero reward prediction. Hyperbolic claims trigger "
-                  "dlPFC analysis — the ACC's implausibility detector activates.",
-        somatic_marker_effect="None (Submit) or skepticism marker (hyperbolic)",
+        mechanism="'Submit' doesn't say what the reader gets. A promise of ten times the revenue is hard to believe.",
+        somatic_marker_effect="Nothing, or doubt",
     ),
     UXPattern(
         category="cta",
@@ -262,12 +234,10 @@ PATTERNS: list[UXPattern] = [
         product="Notion",
         description="'Get Notion free' — 4 words",
         circuit="approach",
-        circuit_detail="Hippocampus (brand familiarity) + NAc ('free' = zero loss) + premotor ('Get' = action verb)",
+        circuit_detail="Says what you get and what it costs",
         appraisal_scores={"valence": 0.8, "coping_potential": 0.9, "certainty": 0.8},
-        mechanism="Three circuits firing approach simultaneously with ZERO competing "
-                  "avoidance signal. 'Get' activates motor preparation. 'Free' eliminates "
-                  "loss-aversion. Brand familiarity provides hippocampal positive prior.",
-        somatic_marker_effect="Triple-approach marker with motor priming",
+        mechanism="The verb says what to do, the name says what you get and 'free' says the price.",
+        somatic_marker_effect="It was free to try",
     ),
 
     # ── Loading States ───────────────────────────────────────────────────
@@ -278,11 +248,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic",
         description="Spinner with no context",
         circuit="avoidance",
-        circuit_detail="Insula uncertainty signal escalating -> amygdala threat after ~8s",
+        circuit_detail="No sign of how long or why",
         appraisal_scores={"certainty": 0.1, "coping_potential": 0.2},
-        mechanism="Information vacuum. Insula uncertainty signal escalates over time. "
-                  "After ~8 seconds, amygdala classifies the unknown as threat.",
-        somatic_marker_effect="Anxiety marker that compounds with each exposure",
+        mechanism="The reader can't tell whether it is working or stuck, and that gets worse the longer it lasts.",
+        somatic_marker_effect="It hangs",
     ),
     UXPattern(
         category="loading",
@@ -290,23 +259,21 @@ PATTERNS: list[UXPattern] = [
         product="Slack",
         description="Witty loading messages ('Herding cats...', 'Reticulating splines...')",
         circuit="approach",
-        circuit_detail="Novelty appraisal suppresses insula uncertainty with positive distractor",
+        circuit_detail="A small joke during a wait",
         appraisal_scores={"novelty": 0.5, "valence": 0.6, "certainty": 0.4},
-        mechanism="Humor is a novelty signal that suppresses the insula's uncertainty signal. "
-                  "Replaces anxiety with amusement during the loading gap.",
-        somatic_marker_effect="Mild positive marker: 'this app has personality'",
+        mechanism="The line gives the reader something to read while they wait. A real progress message may help more.",
+        somatic_marker_effect="The app has some personality",
     ),
     UXPattern(
         category="loading",
         outcome="success",
-        product="Stripe",
-        description="Optimistic UI — success state shown before server confirms",
+        product="Generic app",
+        description="A like or a saved note appears before the server confirms it",
         circuit="approach",
-        circuit_detail="Dopamine prediction signal fires immediately on success display",
+        circuit_detail="Shows the result at once",
         appraisal_scores={"valence": 0.8, "certainty": 0.7, "temporal_proximity": 0.9},
-        mechanism="Success state shown BEFORE server confirms. Only ONE negative prediction "
-                  "error if transaction fails, vs sustained uncertainty-aversion.",
-        somatic_marker_effect="Immediate positive marker from predicted success",
+        mechanism="For small things that can be undone, showing the result straight away feels quick. Never do this with money: show a payment as received only once the server has it.",
+        somatic_marker_effect="It felt instant",
     ),
 
     # ── Checkout ─────────────────────────────────────────────────────────
@@ -317,11 +284,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic e-commerce",
         description="Multi-page checkout (4 steps: shipping, billing, review, confirm)",
         circuit="deliberation",
-        circuit_detail="Each page transition = ACC re-evaluation point",
+        circuit_detail="Every page is another chance to leave",
         appraisal_scores={"coping_potential": 0.45, "certainty": 0.4},
-        mechanism="Tug-of-war between hippocampal sunk-cost marker ('I've come this far') "
-                  "and insula uncertainty ('how much more?'). Each transition resets the effort calculation.",
-        somatic_marker_effect="Cumulative cognitive strain marker",
+        mechanism="Each step asks the reader to decide again whether to go on, and hides how much is left.",
+        somatic_marker_effect="Checkout was long",
     ),
     UXPattern(
         category="checkout",
@@ -329,11 +295,10 @@ PATTERNS: list[UXPattern] = [
         product="Shopify",
         description="One-page checkout — everything visible on single scrollable surface",
         circuit="approach",
-        circuit_detail="Zero ACC re-evaluation points, constant temporal-proximity signal",
+        circuit_detail="Everything in view",
         appraisal_scores={"coping_potential": 0.85, "certainty": 0.8, "temporal_proximity": 0.9},
-        mechanism="Visible 'Complete order' button = constant temporal-proximity signal. "
-                  "Scrolling = proprioceptive motor-commitment reinforcing sunk-cost.",
-        somatic_marker_effect="Clean completion marker — no accumulated friction",
+        mechanism="The reader can see all of it, including the end, so there are no surprises.",
+        somatic_marker_effect="Checkout was quick",
     ),
 
     # ── Cancellation ─────────────────────────────────────────────────────
@@ -344,11 +309,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic SaaS",
         description="7-click hostile retention flow with confirmshaming",
         circuit="avoidance",
-        circuit_detail="Insula disgust + anger = highest RETALIATION action tendency",
+        circuit_detail="Makes leaving hard on purpose",
         appraisal_scores={"agency": 0.1, "valence": 0.1},
-        mechanism="TPJ detects agency asymmetry: 'these barriers serve THEM, not me.' "
-                  "Insula generates DISGUST. User doesn't just leave — they leave and tell others.",
-        somatic_marker_effect="'This brand = predatory' — extremely high salience, retrieved in ALL future encounters",
+        mechanism="The steps help the company and cost the reader time. People who feel trapped may tell others.",
+        somatic_marker_effect="They wouldn't let me leave",
     ),
     UXPattern(
         category="cancellation",
@@ -356,12 +320,10 @@ PATTERNS: list[UXPattern] = [
         product="Spotify",
         description="One question + clear summary of losses",
         circuit="approach",
-        circuit_detail="Question provides agency. Loss summary activates LEGITIMATE loss-aversion.",
+        circuit_detail="Asks once and tells the truth",
         appraisal_scores={"agency": 0.8, "certainty": 0.8, "valence": 0.4},
-        mechanism="Real consequences presented without artificial barriers. Some users reverse "
-                  "because the vmPFC's loss-preview generated a genuine aversive marker about losing playlists. "
-                  "Presenting real consequences and letting the limbic system compute.",
-        somatic_marker_effect="Respectful interaction marker — even if user cancels, brand stays positive",
+        mechanism="It says what the reader would lose, lets them decide and doesn't get in the way.",
+        somatic_marker_effect="They let me go politely",
     ),
 
     # ── Empty States ─────────────────────────────────────────────────────
@@ -372,11 +334,10 @@ PATTERNS: list[UXPattern] = [
         product="Generic search",
         description="'No results found. Try different keywords.'",
         circuit="avoidance",
-        circuit_detail="Negative prediction error: high goal-relevance + zero coping potential",
+        circuit_detail="A dead end",
         appraisal_scores={"goal_relevance": 0.9, "coping_potential": 0.1, "valence": 0.1},
-        mechanism="Frustration-disappointment compound. User expected results (high prediction), "
-                  "got nothing (maximum negative prediction error).",
-        somatic_marker_effect="Frustration marker associated with search function",
+        mechanism="The reader wanted something and got nothing, with no idea what to try.",
+        somatic_marker_effect="Search doesn't work",
     ),
     UXPattern(
         category="empty_state",
@@ -384,17 +345,16 @@ PATTERNS: list[UXPattern] = [
         product="Pinterest",
         description="'People with similar taste love...' — always shows something",
         circuit="approach",
-        circuit_detail="NAc always gets a reward pathway. TPJ social-referencing.",
+        circuit_detail="Offers something close",
         appraisal_scores={"valence": 0.6, "goal_relevance": 0.5, "coping_potential": 0.7},
-        mechanism="NEVER allow a true zero state. NAc must maintain activation above baseline. "
-                  "Pinterest's social-referencing activates TPJ + personalized coping signal.",
-        somatic_marker_effect="'This app always has something for me'",
+        mechanism="When there is no exact match, something related gives the reader a next step.",
+        somatic_marker_effect="There's usually something here",
     ),
 ]
 
 
 class UXPatternLibrary:
-    """Searchable library of circuit-level UX patterns."""
+    """Searchable list of UX patterns."""
 
     def __init__(self):
         self.patterns = PATTERNS
