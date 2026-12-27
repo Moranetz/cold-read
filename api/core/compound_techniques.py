@@ -272,7 +272,7 @@ COMPOUND_STACKS = {
     "scarcity_vulnerability": {
         "techniques": ["scarcity_appeal", "self_disclosure", "future_pacing"],
         "multiplier": 1.70,
-        "mechanism": "Introduce genuine time constraint, frame it as personal vulnerability (not pressure), then let them imagine the loss. Loss aversion is 2x gain motivation. The vulnerability makes the scarcity feel real, not manufactured. Kahneman & Tversky 1979.",
+        "mechanism": "Introduce genuine time constraint, frame it as personal vulnerability (not pressure), then let them imagine the loss. Losses often weigh more than equal gains in people's own choices. The vulnerability makes the scarcity feel real, not manufactured. Kahneman & Tversky 1979.",
         "platform": {"reddit": 0.4, "twitter": 0.6, "linkedin": 0.5, "substack": 0.6},
         "detection_note": "Moderate detection if scarcity feels artificial. Requires genuine constraint.",
         "context": "dating",
