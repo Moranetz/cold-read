@@ -372,7 +372,9 @@ _GAIN_LOSS_PATTERNS = [
 def convert_to_loss_frame(text, compliance_delta_estimate=0.12):
     """Convert a gain-framed message to its loss-frame equivalent.
 
-    The compliance delta is ~1.5-2.5x (Kahneman & Tversky 1979).
+    The default delta is an assumption, not a measurement. Loss aversion in
+    Kahneman & Tversky (1979) is about choosing between gambles. Reviews that
+    compare gain and loss wording in messages find little or no difference.
     On a probability scale, gain-framed CTAs convert at ~X%,
     loss-framed equivalents at ~X% + delta.
 

@@ -42,7 +42,7 @@ CALIBRATION STATUS:
 
 
 # ═══════════════════════════════════════════════════════════════════════════════
-# COMPOUND STACKS — Named combinations with known multipliers
+# COMPOUND STACKS — Named combinations. The multipliers are guesses, never measured.
 # ═══════════════════════════════════════════════════════════════════════════════
 # Multiplier is relative to single-technique baseline.
 # Platform ratings indicate where the compound works best (0.0-1.0).

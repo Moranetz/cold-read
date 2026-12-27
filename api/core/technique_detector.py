@@ -235,7 +235,7 @@ TECHNIQUES = {
 
     # ─── PRACTITIONER TECHNIQUES (beyond Zeng taxonomy) ─────────────────
     # Sources: Adams (Win Bigly), Cialdini (Pre-Suasion), Voss (Never Split
-    # the Difference), and field-validated deployment patterns.
+    # the Difference), and patterns from practice. None of these were tested here.
 
     "high_ground_maneuver": {
         "category": "framing", "ethical": True,
