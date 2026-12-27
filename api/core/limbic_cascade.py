@@ -100,7 +100,7 @@ class CascadeResult:
         strong_name, strong_val = self.appraisal.strongest_dimension()
 
         lines = [
-            f"Effectiveness: {self.effectiveness:.0%}",
+            f"Model score: {self.effectiveness * 100:.0f} of 100",
             f"Immediate compliance: {pred.immediate_compliance:.0%}",
             f"Repeat compliance: {pred.repeat_compliance:.0%}",
             f"Retaliation probability: {pred.retaliation_probability:.0%}",
@@ -374,9 +374,9 @@ class LimbicCascade:
         if rel_a and rel_b:
             operator_delta = {
                 "signal_shift": f"{rel_a.signal_present} -> {rel_b.signal_present}",
-                "pressure_cleaner": "b" if result_b.prediction.retaliation_probability < result_a.prediction.retaliation_probability else "a",
-                "congruence_cleaner": "b" if result_b.circuits.conflict_level < result_a.circuits.conflict_level else "a",
-                "ambiguity_cleaner": "b" if result_b.appraisal.certainty > result_a.appraisal.certainty else "a",
+                "pressure_cleaner": "same" if round(result_a.prediction.retaliation_probability, 3) == round(result_b.prediction.retaliation_probability, 3) else ("b" if result_b.prediction.retaliation_probability < result_a.prediction.retaliation_probability else "a"),
+                "congruence_cleaner": "same" if round(result_a.circuits.conflict_level, 3) == round(result_b.circuits.conflict_level, 3) else ("b" if result_b.circuits.conflict_level < result_a.circuits.conflict_level else "a"),
+                "ambiguity_cleaner": "same" if round(result_a.appraisal.certainty, 3) == round(result_b.appraisal.certainty, 3) else ("b" if result_b.appraisal.certainty > result_a.appraisal.certainty else "a"),
                 "next_move_upgrade": {
                     "a": rel_a.next_move,
                     "b": rel_b.next_move,
@@ -404,5 +404,5 @@ class LimbicCascade:
             "a_appraisal": result_a.appraisal.to_dict(),
             "b_appraisal": result_b.appraisal.to_dict(),
             "operator_delta": operator_delta,
-            "winner": "b" if result_b.effectiveness > result_a.effectiveness else "a",
+            "winner": "same" if round(result_a.effectiveness, 4) == round(result_b.effectiveness, 4) else ("b" if result_b.effectiveness > result_a.effectiveness else "a"),
         }

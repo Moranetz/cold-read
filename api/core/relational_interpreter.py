@@ -1,10 +1,10 @@
 from __future__ import annotations
 """
-Relational Interpreter — User-Only Behavioral Translation Layer
+Reader interpretation: the model's numbers in plain English
 ===============================================================
-Converts mechanical persuasion outputs into private, plain-English
-interpretations for the user. This module does NOT generate outbound
-messages to send. It only explains the pattern being observed.
+Explains what the model's guess about a reader would mean for a line of
+copy. It never writes copy to send. The model hasn't been tested on real
+sales, so these are descriptions of its guess.
 """
 
 from dataclasses import dataclass, asdict
@@ -16,7 +16,7 @@ from core.circuit_predictor import BehavioralPrediction, CircuitActivations
 
 @dataclass
 class RelationalInterpretation:
-    """Private explanation surface for the user."""
+    """The model's guess, explained to the person writing the copy."""
 
     pattern_label: str
     confidence: str
@@ -42,7 +42,7 @@ class RelationalInterpretation:
 
 
 class RelationalInterpreter:
-    """Translate behavioral mechanics into concise user-only explanations."""
+    """Turn the model's numbers into short notes about the copy."""
 
     def interpret(
         self,
@@ -95,18 +95,18 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "pressure and backlash risk are present under the surface"
+            return "the model expects the reader to feel pushed, and to push back"
         if pattern_label == "soft_rejection_or_distancing":
-            return "distancing is present, even if the tone stays socially smooth"
+            return "the model expects the reader to turn away"
         if pattern_label == "ambiguity_or_non-commitment":
-            return "ambiguity is present and the signal is not yet behaviorally solid"
+            return "the model expects the reader to put it off"
         if pattern_label == "short_term_pull_low_durability":
-            return "pull is present, but durability is weak"
+            return "the model expects a first click more than a return visit"
         if pattern_label == "clear_alignment":
-            return "the signal is largely congruent and behaviorally aligned"
+            return "the model expects the reader to go along with it"
         if circuits.conflict_level > 0.55:
-            return "mixed signal with internal conflict is present"
-        return "partial relevance is present, but the pattern is not clean yet"
+            return "the words pull the reader in two directions"
+        return "some of it looks relevant to the reader, but the picture is unclear"
 
     def _pattern_label(
         self,
@@ -141,52 +141,50 @@ class RelationalInterpreter:
     ) -> str:
         if pattern_label == "ambiguity_or_non-commitment":
             return (
-                "The pattern points to hesitation, vagueness, or insufficient willingness "
-                "to make a concrete move. The issue looks more logistical and motivational "
-                "than emotional."
+                "The reader may not see what to do next, or why to do it now, so "
+                "they leave it for later."
             )
         if pattern_label == "soft_rejection_or_distancing":
             return (
-                "The pattern points to withdrawal or distancing. The person may be trying "
-                "to keep things pleasant while still reducing closeness or commitment."
+                "Something in the wording reads as a cost or a risk, and the reader "
+                "may stop there."
             )
         if pattern_label == "short_term_pull_low_durability":
             return (
-                "There is enough positive pull for momentary engagement, but the structure "
-                "does not look durable. This often shows up as chemistry without reliable follow-through."
+                "The wording may be enough to get a try. Nothing in it gives the reader "
+                "a reason to come back."
             )
         if pattern_label == "hostile_or_trapped_dynamic":
             return (
-                "The pattern points to pressure, low agency, and backlash risk. Even if the "
-                "surface remains polite, the underlying dynamic is unstable."
+                "The wording leaves the reader little room to choose, and some readers "
+                "will resent that."
             )
         if pattern_label == "clear_alignment":
             return (
-                "The pattern points to genuine fit and relatively stable willingness. "
-                "What is being signaled looks clearer than performative."
+                "The offer looks clear and relevant, and the reader keeps a choice."
             )
         return (
-            "The pattern is mixed. There are signs of interest or relevance, but not enough "
-            "clarity to treat the situation as settled."
+            "Parts of it look relevant to the reader, but there isn't enough here for the "
+            "model to lean either way."
         )
 
     def _clean_translation(self, pattern_label: str, prediction: BehavioralPrediction) -> str:
         if pattern_label == "ambiguity_or_non-commitment":
-            return "This is not a clarity-rich yes. Unless the behavior sharpens, treat it as non-commitment."
+            return "Expect 'maybe later' rather than yes or no."
         if pattern_label == "soft_rejection_or_distancing":
-            return "This may not be about my worth. It does look like they are creating distance."
+            return "Expect more people to leave than to act."
         if pattern_label == "short_term_pull_low_durability":
-            return "They may like the connection, but not enough to carry it in a reliable way."
+            return "Expect some clicks and fewer returns."
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "Even if this gets a short-term result, it is likely to leave a bruise."
+            return "It may get a result now and cost goodwill later."
         if pattern_label == "clear_alignment":
-            return "The behavior and the signal match. I do not need to over-interpret scraps."
-        return "There is not enough consistency here to build certainty on top of it."
+            return "The wording and the predicted reaction point the same way."
+        return "The signals don't agree enough to say."
 
     def _what_this_does_not_prove(self, pattern_label: str) -> str:
         if pattern_label == "clear_alignment":
-            return "It does not prove permanence, exclusivity, or deep emotional maturity."
-        return "It does not prove what the other person feels deep down, and it does not measure my value."
+            return "It does not prove that anyone will buy. Only a test with real readers can show that."
+        return "It does not prove how a real reader would react. Only a test with real readers can show that."
 
     def _guardedness_read(
         self,
@@ -194,10 +192,10 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if appraisal.certainty < 0.3 or prediction.predicted_behavior == "DELAY":
-            return "guardedness is elevated; the person is not moving in an open-handed way yet"
+            return "the reader may be wary, because the copy leaves things uncertain"
         if appraisal.certainty > 0.7 and appraisal.agency > 0.6:
-            return "guardedness looks low; the signal is relatively direct"
-        return "guardedness is present but not dominant"
+            return "little reason for the reader to be wary"
+        return "the reader may be a little wary"
 
     def _pressure_read(
         self,
@@ -205,10 +203,10 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if appraisal.agency < 0.3 and prediction.retaliation_probability >= 0.12:
-            return "the pressure signature is high: low agency plus backlash risk"
+            return "high: little room to choose, and some risk of backlash"
         if appraisal.agency < 0.45:
-            return "there is some pressure in the frame; room to choose feels reduced"
-        return "pressure does not appear to be the main driver"
+            return "some: the wording narrows the reader's choice"
+        return "low: pressure isn't doing the work here"
 
     def _congruence_read(
         self,
@@ -216,10 +214,10 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if circuits.conflict_level < 0.3 and prediction.repeat_compliance >= prediction.immediate_compliance - 0.05:
-            return "behavior and underlying pull look fairly congruent"
+            return "the predicted first reaction and later reaction match"
         if circuits.conflict_level > 0.6:
-            return "the signal is incongruent; different systems are pulling in different directions"
-        return "congruence is partial; some pieces line up, others do not"
+            return "the words pull in different directions"
+        return "some parts agree and others don't"
 
     def _distancing_read(
         self,
@@ -227,10 +225,10 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if pattern_label == "soft_rejection_or_distancing":
-            return "distance is being created without fully naming it"
+            return "the reader is likely to leave without saying why"
         if prediction.predicted_behavior == "DELAY":
-            return "distancing may be happening through delay rather than direct refusal"
-        return "distancing is not the clearest active pattern"
+            return "the reader is more likely to wait than to refuse"
+        return "leaving isn't the likeliest reaction"
 
     def _ambiguity_read(
         self,
@@ -239,10 +237,10 @@ class RelationalInterpreter:
         circuits: CircuitActivations,
     ) -> str:
         if pattern_label == "ambiguity_or_non-commitment":
-            return "ambiguity is high enough that you should treat this as unresolved, not implied clarity"
+            return "high: the reader may not know what is being asked"
         if circuits.conflict_level > 0.5 or appraisal.certainty < 0.45:
-            return "some ambiguity remains; avoid building a cathedral on scraps"
-        return "ambiguity is relatively contained"
+            return "some: part of the offer is unclear"
+        return "low: the offer is fairly clear"
 
     def _next_move(
         self,
@@ -251,34 +249,34 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "de-pressurize the frame, name less, and create a clean exit or a lower-stakes path"
+            return "take the pressure out, and offer a smaller step or an easy way to say no"
         if pattern_label == "soft_rejection_or_distancing":
-            return "stop chasing clarity through pressure; respond once, briefly, and let behavior do the talking"
+            return "find the word that sounds like a cost or a risk, and deal with it before asking for anything"
         if pattern_label == "ambiguity_or_non-commitment":
-            return "make the next step smaller and concrete, then watch whether the person actually moves"
+            return "make the next step smaller and concrete, and say what happens after it"
         if pattern_label == "short_term_pull_low_durability":
-            return "slow the pace and require consistency before increasing investment"
+            return "say what the reader gets after the first try"
         if pattern_label == "clear_alignment":
-            return "move one notch more specific while preserving ease and agency"
+            return "add one specific detail, and leave the rest alone"
         if appraisal.agency < 0.45:
-            return "reduce constraint before asking for more signal"
-        return "keep the next move light, specific, and easy to decline"
+            return "give the reader more room to choose"
+        return "say what the offer is and who it's for, in fewer words"
 
     def _autonomy_protection(self, pattern_label: str) -> str:
         if pattern_label in {"hostile_or_trapped_dynamic", "ambiguity_or_non-commitment"}:
-            return "protect autonomy by lowering pressure and making non-participation socially cheap"
+            return "make it easy to say no"
         if pattern_label == "soft_rejection_or_distancing":
-            return "protect both sides by not cornering the person into a clarifying performance"
-        return "preserve choice by keeping the next move clear and voluntary"
+            return "leave a way to come back later, without cornering the reader"
+        return "keep the choice clear and optional"
 
     def _tactical_empathy(self, pattern_label: str, appraisal: AppraisalScores) -> str:
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "treat the friction as a felt constraint problem before treating it as a persuasion problem"
+            return "the reader may feel cornered, so start there"
         if pattern_label == "soft_rejection_or_distancing":
-            return "assume the person may be trying to soften discomfort, not write a manifesto"
+            return "name the worry the reader is likely to have"
         if appraisal.certainty < 0.35:
-            return "assume hesitation before assuming refusal, manipulation, or hidden certainty"
-        return "mirror the likely pressure point without over-narrating it"
+            return "answer the first question the reader would have"
+        return "mention the reader's problem once, in their words"
 
     def _calibrated_question_posture(
         self,
@@ -287,22 +285,22 @@ class RelationalInterpreter:
         prediction: BehavioralPrediction,
     ) -> str:
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "if you ask anything, make it a low-pressure diagnostic question with an easy no"
+            return "if the copy asks a question, make it easy to answer no"
         if pattern_label == "soft_rejection_or_distancing":
-            return "avoid cross-examination; one short question max, only if silence would create more friction"
+            return "ask one short question at most"
         if pattern_label == "ambiguity_or_non-commitment":
-            return "ask a narrow next-step question, not a feelings autopsy"
+            return "ask a narrow next-step question"
         if prediction.compliance_prob >= 0.55 and appraisal.agency >= 0.6:
-            return "use a concrete forward question that keeps choice intact"
-        return "prefer one calibrated question over a stack of clarifying probes"
+            return "ask for one concrete next step"
+        return "ask one question instead of several"
 
     def _response_style(self, pattern_label: str, prediction: BehavioralPrediction) -> str:
         if pattern_label in {"ambiguity_or_non-commitment", "soft_rejection_or_distancing"}:
-            return "brief_warm_boundaried"
+            return "short_and_concrete"
         if pattern_label == "hostile_or_trapped_dynamic":
-            return "calm_firm_exit"
+            return "calm_with_easy_no"
         if pattern_label == "clear_alignment":
-            return "open_specific_grounded"
+            return "open_and_specific"
         if pattern_label == "short_term_pull_low_durability":
-            return "slow_down_and_require_consistency"
-        return "measured_non-pursuing"
+            return "show_what_comes_next"
+        return "plain_and_short"
