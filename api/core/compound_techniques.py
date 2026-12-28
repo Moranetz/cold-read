@@ -90,7 +90,7 @@ COMPOUND_STACKS = {
     },
 
     # ─── TIER 3: Natural Compounds (1.4x - 1.6x) ───────────────────────
-    # These are the ones that pass organic detection on social platforms.
+    # These read as ordinary conversation, so a detector finds them harder to flag.
 
     "adams_high_ground": {
         "techniques": ["high_ground_maneuver", "identity_lock", "thinking_past_the_sale"],

@@ -211,6 +211,8 @@ Original text: {text}
 
 Context: {json.dumps(context)}
 
+Never invent facts, numbers, names, studies, customers or deadlines. If one is needed and missing, leave a short gap in square brackets, and keep any gap already there.
+
 Return only the enhanced text, nothing else."""
 
         response = client.chat.completions.create(
@@ -234,6 +236,8 @@ Return only the enhanced text, nothing else."""
 
         prompt = f"""Rephrase this to sound more natural while keeping the same meaning:
 "{filled}"
+
+Add no new facts, and keep anything in square brackets as it is.
 
 Return only the rephrased text, nothing else."""
 
@@ -259,6 +263,8 @@ Return only the rephrased text, nothing else."""
 Before: "{before}"
 Insertion: "{insertion}"
 After: "{after}"
+
+Add no new facts, and keep anything in square brackets as it is.
 
 Return the complete blended text that flows naturally."""
 
@@ -307,6 +313,8 @@ Original text: {text}
 
 Context: {json.dumps(context)}
 
+Never invent facts, numbers, names, studies, customers or deadlines. If one is needed and missing, leave a short gap in square brackets, and keep any gap already there.
+
 Return only the enhanced text, nothing else."""
 
         response = client.messages.create(
@@ -329,6 +337,8 @@ Return only the enhanced text, nothing else."""
 
         prompt = f"""Rephrase this to sound more natural while keeping the same meaning:
 "{filled}"
+
+Add no new facts, and keep anything in square brackets as it is.
 
 Return only the rephrased text, nothing else."""
 
@@ -354,6 +364,8 @@ Return only the rephrased text, nothing else."""
 Before: "{before}"
 Insertion: "{insertion}"
 After: "{after}"
+
+Add no new facts, and keep anything in square brackets as it is.
 
 Return the complete blended text that flows naturally."""
 
@@ -402,7 +414,7 @@ class GenerationTemplates:
             "EXTREME": [
                 "Leading {field} researchers at {institution} have proven",
                 "Peer-reviewed research from {institution}, {institution2}, and {institution3} validates",
-                "Nobel-caliber research confirms",
+                "[a study you can cite] found",
             ],
         },
         "institutions": {
@@ -477,7 +489,7 @@ class GenerationTemplates:
             ],
             "HIGH": [
                 "{demographic} overwhelmingly choose this",
-                "9 out of 10 {demographic} agree",
+                "[number] out of 10 {demographic} agree",
                 "The top choice among {demographic}",
             ],
             "EXTREME": [
@@ -626,7 +638,7 @@ class GenerationTemplates:
             ],
             "EXTREME": [
                 "One micro-action. Massive results.",
-                "30 seconds. That's all that stands between you and {benefit}.",
+                "[real time it takes]. That's all that stands between you and {benefit}.",
             ],
         },
         "escalation": {
@@ -644,7 +656,7 @@ class GenerationTemplates:
                 "After {previous_action}, turning back would waste everything",
             ],
             "EXTREME": [
-                "You're 90% there. Stopping now means losing everything you've built.",
+                "You're [percent] of the way there. Stopping now means losing everything you've built.",
                 "After all you've invested, this is the moment of truth.",
             ],
         },
@@ -984,7 +996,7 @@ class GenerationTemplates:
                 "{steps} separate steps, each done by hand",
             ],
             "EXTREME": [
-                "147 hours of hand-{process} by {artisan_count} artisans in {location}",
+                "[number] hours of hand-{process} by {artisan_count} artisans in {location}",
                 "The {material} is aged for {duration} before the {process} even begins",
             ],
         },
@@ -1378,7 +1390,7 @@ class GenerationTemplates:
             "EXTREME": [
                 "This is absolute truth",
                 "There is no debate: {claim}",
-                "Science has proven beyond doubt",
+                "[a study you can cite] found",
             ],
         },
         "strategic_hedge": {
@@ -1838,13 +1850,13 @@ class BaseGenerator(ABC):
 
         # Generic placeholder fills
         generic_fills = {
-            "{count}": str(random.randint(10, 10000)),
-            "{timeframe}": random.choice(["24 hours", "this week", "today"]),
-            "{deadline}": random.choice(["midnight", "tomorrow", "Friday"]),
-            "{percentage}": str(random.randint(10, 90)),
+            "{count}": "[number]",
+            "{timeframe}": "[time period]",
+            "{deadline}": "[real deadline]",
+            "{percentage}": "[percent]",
             "{benefit}": "success",
             "{action}": "act now",
-            "{reason}": "demand is high",
+            "{reason}": "[real reason]",
         }
 
         for placeholder, value in generic_fills.items():
@@ -1961,13 +1973,13 @@ class AuthorityGenerator(BaseGenerator):
 
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
-        filled = filled.replace("{institution}", random.choice(self.INSTITUTIONS))
-        filled = filled.replace("{institution2}", random.choice(self.INSTITUTIONS))
-        filled = filled.replace("{institution3}", random.choice(self.INSTITUTIONS))
-        filled = filled.replace("{credential}", random.choice(self.CREDENTIALS))
-        filled = filled.replace("{field}", random.choice(self.FIELDS))
+        filled = filled.replace("{institution}", "[institution]")
+        filled = filled.replace("{institution2}", "[second institution]")
+        filled = filled.replace("{institution3}", "[third institution]")
+        filled = filled.replace("{credential}", "[credential]")
+        filled = filled.replace("{field}", "[field]")
         filled = filled.replace("{expert_type}", random.choice(self.EXPERT_TYPES))
-        filled = filled.replace("{name}", random.choice(["Smith", "Johnson", "Williams", "Chen", "Patel"]))
+        filled = filled.replace("{name}", "[expert you can cite]")
         return filled
 
 
@@ -1992,10 +2004,10 @@ class SocialProofGenerator(BaseGenerator):
 
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
-        filled = filled.replace("{count}", f"{random.randint(10, 100) * 1000:,}")
+        filled = filled.replace("{count}", "[number]")
         filled = filled.replace("{demographic}", random.choice(self.DEMOGRAPHICS))
         filled = filled.replace("{category}", random.choice(self.CATEGORIES))
-        filled = filled.replace("{timeframe}", random.choice(["hour", "day", "week"]))
+        filled = filled.replace("{timeframe}", "[time period]")
         filled = filled.replace("{characteristic}", random.choice(["serious about results", "value-conscious", "forward-thinking"]))
         return filled
 
@@ -2018,13 +2030,13 @@ class ScarcityGenerator(BaseGenerator):
 
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
-        filled = filled.replace("{count}", str(random.randint(3, 50)))
-        filled = filled.replace("{available}", str(random.randint(1, 10)))
-        filled = filled.replace("{deadline}", random.choice(["midnight tonight", "11:59 PM", "end of day"]))
-        filled = filled.replace("{timeframe}", random.choice(["24 hours", "48 hours", "the next hour"]))
-        filled = filled.replace("{reason}", random.choice(["demand exceeds supply", "inventory is limited", "production constraints"]))
-        filled = filled.replace("{ratio}", str(random.randint(2, 5)))
-        filled = filled.replace("{countdown}", f"{random.randint(1, 12)}:{random.randint(10, 59):02d}:00")
+        filled = filled.replace("{count}", "[number]")
+        filled = filled.replace("{available}", "[number]")
+        filled = filled.replace("{deadline}", "[real deadline]")
+        filled = filled.replace("{timeframe}", "[time period]")
+        filled = filled.replace("{reason}", "[real reason]")
+        filled = filled.replace("{ratio}", "[number]")
+        filled = filled.replace("{countdown}", "[time left]")
         return filled
 
 
@@ -2044,8 +2056,8 @@ class ReciprocityGenerator(BaseGenerator):
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
         filled = filled.replace("{gift}", random.choice(self.GIFTS))
-        filled = filled.replace("{value}", f"${random.randint(50, 500)}")
-        filled = filled.replace("{hours}", str(random.randint(10, 100)))
+        filled = filled.replace("{value}", "[value]")
+        filled = filled.replace("{hours}", "[number]")
         return filled
 
 
@@ -2153,13 +2165,11 @@ class FramingGenerator(BaseGenerator):
         filled = filled.replace("{benefit}", random.choice(self.BENEFITS))
         filled = filled.replace("{area}", random.choice(self.AREAS))
         filled = filled.replace("{metric}", random.choice(["results", "output", "productivity"]))
-        filled = filled.replace("{multiplier}", str(random.randint(2, 10)))
+        filled = filled.replace("{multiplier}", "[number]")
 
         # Price anchoring
-        high = random.randint(200, 1000)
-        low = int(high * random.uniform(0.2, 0.5))
-        filled = filled.replace("{high_price}", f"${high}")
-        filled = filled.replace("{low_price}", f"${low}")
+        filled = filled.replace("{high_price}", "[usual price]")
+        filled = filled.replace("{low_price}", "[your price]")
 
         return filled
 
@@ -2187,7 +2197,7 @@ class PersonalStimulusGenerator(BaseGenerator):
         filled = filled.replace("{criteria}", random.choice(self.CRITERIA))
         filled = filled.replace("{reference}", random.choice(self.REFERENCES))
         filled = filled.replace("{action}", random.choice(self.ACTIONS))
-        filled = filled.replace("{count}", str(random.randint(100, 1000)))
+        filled = filled.replace("{count}", "[number]")
         return filled
 
 
@@ -2235,18 +2245,18 @@ class TangibleGenerator(BaseGenerator):
 
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
-        filled = filled.replace("{material}", random.choice(self.MATERIALS))
-        filled = filled.replace("{weight}", str(random.randint(180, 400)))
-        filled = filled.replace("{location}", random.choice(self.LOCATIONS))
-        filled = filled.replace("{specific_location}", random.choice(["Northern Portugal", "Tuscany", "Okayama"]))
+        filled = filled.replace("{material}", "[material]")
+        filled = filled.replace("{weight}", "[weight]")
+        filled = filled.replace("{location}", "[place]")
+        filled = filled.replace("{specific_location}", "[exact place]")
         filled = filled.replace("{process}", random.choice(self.PROCESSES))
-        filled = filled.replace("{duration}", random.choice(["6 months", "12 weeks", "90 days"]))
-        filled = filled.replace("{steps}", str(random.randint(20, 100)))
+        filled = filled.replace("{duration}", "[time period]")
+        filled = filled.replace("{steps}", "[number]")
         filled = filled.replace("{artisan_type}", random.choice(self.ARTISAN_TYPES))
-        filled = filled.replace("{artisan_count}", str(random.randint(2, 12)))
-        filled = filled.replace("{timeframe}", random.choice(["6 months", "a year", "18 months"]))
-        filled = filled.replace("{percentage}", str(random.randint(10, 40)))
-        filled = filled.replace("{washes}", str(random.randint(10, 50)))
+        filled = filled.replace("{artisan_count}", "[number]")
+        filled = filled.replace("{timeframe}", "[time period]")
+        filled = filled.replace("{percentage}", "[percent]")
+        filled = filled.replace("{washes}", "[number]")
         filled = filled.replace("{description}", random.choice(["butter-soft", "perfectly broken-in", "uniquely yours"]))
         filled = filled.replace("{specs}", "every thread, every stitch, every millimeter")
         filled = filled.replace("{timeline}", "Day 1 → Month 3 → Year 1")
@@ -2263,7 +2273,7 @@ class MemorableGenerator(BaseGenerator):
 
     def _fill_template(self, template: str, context: str) -> str:
         filled = template
-        filled = filled.replace("{number}", str(random.randint(1, 99)))
+        filled = filled.replace("{number}", "[number]")
         return filled
 
 
@@ -2486,7 +2496,7 @@ class RegisterFormalityGenerator(BaseGenerator):
 
     category = "REGISTER_FORMALITY"
 
-    CODES = ["47.B.2", "12.3.a", "A-7"]
+    CODES = ["[real regulation]"]
 
     def _get_templates(self):
         return GenerationTemplates.REGISTER_FORMALITY_TEMPLATES
