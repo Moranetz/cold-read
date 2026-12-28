@@ -1,7 +1,5 @@
 # Cold Read
 
-A score can punish an email for saying something it has never heard before.
-
 Cold Read marks the words in a cold email that it recognises and guesses how five kinds of buyer would take it. I tried four messages. The one that began "I hope this email finds you well" scored 60. A pushy "ACT NOW" scored 59. A careful email about the buyer's own outages got no score, and so did some nonsense about a kettle and eleven bicycles.
 
 The engine works from fixed lists of general persuasion words, such as "free", "quick" and "might". A fact about one company will never be on them, so the most specific email looks the same to it as gibberish. Most cold-email clichés aren't on them either.
